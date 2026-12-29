@@ -16,7 +16,7 @@ button:focus-visible{outline:4px solid #e07b00;outline-offset:2px}
 .logo{position:absolute;top:calc(12px + env(safe-area-inset-top));right:calc(16px + env(safe-area-inset-right));width:60px;height:60px;pointer-events:none}
 #menu{position:relative;min-height:var(--h);padding:calc(16px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left))}
 #menu header{display:flex;align-items:center;gap:16px;min-height:56px;padding-right:76px;max-width:1080px;margin:0 auto 20px}
-h1{font-size:30px;line-height:1.3;margin:0}
+h1{font-size:30px;line-height:1.3;margin:0}#menu.home h1{font-size:54px;line-height:1.2}
 .back{min-width:96px;min-height:48px;border:2px solid #2f7d46;border-radius:12px;background:#fff;font-size:20px;font-weight:700;white-space:nowrap}
 #list{max-width:1080px;margin:auto;display:grid;gap:16px}
 #list button{border:2px solid var(--line);border-bottom-width:5px;border-radius:16px;background:#fff;font-weight:700}
@@ -39,7 +39,7 @@ h1{font-size:30px;line-height:1.3;margin:0}
 #fail{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:20px;background:#fff;font-size:24px;text-align:center}
 [hidden]{display:none!important}
 .playing,.playing body{overflow:hidden}
-@media(max-width:600px){#list.v{grid-template-columns:1fr;padding-top:0}#list.v button{min-height:96px;font-size:34px}h1{font-size:24px}.row{grid-template-columns:76px 1fr 1fr;font-size:20px}.row button{font-size:20px}#menu header{gap:10px}}
+@media(max-width:600px){#list.v{grid-template-columns:1fr;padding-top:0}#list.v button{min-height:96px;font-size:34px}h1{font-size:24px}#menu.home h1{font-size:42px}.row{grid-template-columns:76px 1fr 1fr;font-size:20px}.row button{font-size:20px}#menu header{gap:10px}}
 </style>
 </head>
 <body>
@@ -102,7 +102,7 @@ function show(){
   var k=key(),x=byId[k],L=$('list');
   stop();$('menu').hidden=!!x;$('game').hidden=!x;root.classList.toggle('playing',!!x);
   if(x){$('name').textContent=book(k)+' 第 '+Number(k.slice(3))+' 課 '+x[1];document.title=x[1]+'｜注音高手';play(x);return}
-  L.textContent='';$('up').hidden=!k;L.className=k.length>1?'l':k?'g':'v';
+  L.textContent='';$('menu').classList.toggle('home',!k);$('up').hidden=!k;L.className=k.length>1?'l':k?'g':'v';
   $('title').textContent=k.length>1?book(k):k?V[k]:'注音高手';document.title=(k?$('title').textContent+'｜':'')+'注音高手';
   if(!k)Object.keys(V).forEach(function(v){L.appendChild(btn(V[v],v))});
   else if(k.length===1)for(var g=1;g<=6;g++){var r=document.createElement('div');r.className='row';r.textContent=G[g-1]+'年級';
