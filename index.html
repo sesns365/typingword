@@ -85,11 +85,13 @@ function play(x){
   $('box').insertBefore(f,$('fail'));
   timer=setTimeout(function(){var d=f.contentDocument;if(!d||!d.querySelector('.lime-director'))$('fail').hidden=false},15000);
 }
-// 補正讀音：a＝補進遊戲字音表的 [注音,字]；m＝有多個讀音的語詞，任一讀音都算對
+// 補正讀音：a＝補進遊戲字音表的 [注音,字]；r＝語詞的正確讀音，鎖住不讓詞庫查詢蓋掉，並列讀音用 / 分開
+function read(w,s){return s.split(' ').map(function(c){var v=c.split('/');
+  return v.length<2?c:{toString:function(){var u=w.userInput?w.userInput.n():'';return v.indexOf(u)<0?v[0]:u}}})}
 function fix(w,p){
   if(!p)return;
-  if(p.m&&window.Proxy){var cur;Object.defineProperty(w,'phoneticsInDict',{configurable:true,get:function(){return cur},
-    set:function(v){cur=new Proxy(v,{set:function(o,k,r){if(p.m.indexOf(k)<0)o[k]=r;return true}})}})}
+  if(p.r){var cur;Object.defineProperty(w,'phoneticsInDict',{configurable:true,get:function(){return cur},
+    set:function(v){Object.keys(p.r).forEach(function(k){Object.defineProperty(v,k,{value:read(w,p.r[k])})});cur=v}})}
   if(p.a){var n=0,t=setInterval(function(){
     if(w.labelstartDialog&&w.phoneTab){clearInterval(t);p.a.forEach(function(e){
       var s=(w.phoneTab[e[0]]||'').replace(e[1],'');
