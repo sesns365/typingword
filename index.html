@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>注音高手</title>
+<link rel="icon" href="logo.png">
+<style>
+:root{--bar:48px;--h:100vh;--line:#c9dccb;--ink:#22382a}
+@supports(height:100dvh){:root{--h:100dvh}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:var(--ink);background:#f3f9f1}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid #e07b00;outline-offset:2px}
+.logo{position:absolute;top:calc(12px + env(safe-area-inset-top));right:calc(16px + env(safe-area-inset-right));width:60px;height:60px;pointer-events:none}
+#menu{position:relative;min-height:var(--h);padding:calc(16px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left))}
+#menu header{display:flex;align-items:center;gap:16px;min-height:56px;padding-right:76px;max-width:1080px;margin:0 auto 20px}
+h1{font-size:30px;line-height:1.3;margin:0}
+.back{min-width:96px;min-height:48px;border:2px solid #2f7d46;border-radius:12px;background:#fff;font-size:20px;font-weight:700;white-space:nowrap}
+#list{max-width:1080px;margin:auto;display:grid;gap:16px}
+#list button{border:2px solid var(--line);border-bottom-width:5px;border-radius:16px;background:#fff;font-weight:700}
+#list button:active{transform:translateY(2px)}
+#list.v{grid-template-columns:repeat(3,1fr);padding-top:6vh}
+#list.v button{min-height:180px;font-size:44px;border-color:#2f7d46}
+#list.g{gap:12px;max-width:760px}
+.row{display:grid;grid-template-columns:110px 1fr 1fr;gap:12px;align-items:center;font-size:24px;font-weight:700}
+.row button{min-height:68px;font-size:24px}
+#list.l{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+#list.l button{min-height:72px;padding:8px 16px;font-size:22px;text-align:left;display:flex;align-items:center;gap:14px}
+#list.l b{flex:none;width:44px;height:44px;border-radius:50%;background:#2f7d46;color:#fff;display:grid;place-items:center}
+#game{position:fixed;top:0;left:0;right:0;height:var(--h);display:flex;flex-direction:column;background:#fff;overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#bar{flex:none;height:var(--bar);display:flex;align-items:center;gap:12px;padding:0 10px 0 0;background:#e4f2e3}
+#bar .back{height:48px;border-width:0 2px 0 0;border-radius:0}
+#bar span{flex:1;min-width:0;font-size:20px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bar img{width:42px;height:42px}
+#box{flex:1;min-height:0;position:relative}
+#box iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+#fail{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:20px;background:#fff;font-size:24px;text-align:center}
+[hidden]{display:none!important}
+.playing,.playing body{overflow:hidden}
+@media(max-width:600px){#list.v{grid-template-columns:1fr;padding-top:0}#list.v button{min-height:96px;font-size:34px}h1{font-size:24px}.row{grid-template-columns:76px 1fr 1fr;font-size:20px}.row button{font-size:20px}#menu header{gap:10px}}
+</style>
+</head>
+<body>
+<main id="menu"><img class="logo" src="logo.png" alt="特工365">
+<header><button class="back" id="up">← 返回</button><h1 id="title"></h1></header>
+<div id="list"></div></main>
+<section id="game" hidden>
+<div id="bar"><button class="back" id="quit">← 返回</button><span id="name"></span><img src="logo.png" alt="特工365"></div>
+<div id="box"><div id="fail" hidden><div>遊戲沒有載入，請檢查網路。</div><button class="back" id="retry">再試一次</button></div></div>
+</section>
+<script src="data.js"></script>
+<script>
+(function(){
+var D=window.TYPINGWORD,$=function(i){return document.getElementById(i)},root=document.documentElement;
+var G='一二三四五六',V={南:'南一',康:'康軒',翰:'翰林'},byId={},timer=0,last=null;
+D.lessons.forEach(function(x){byId[x[0]]=x});
+
+// 不支援 dvh 的舊瀏覽器：用實際可見高度
+if(!(window.CSS&&CSS.supports&&CSS.supports('height','100dvh'))){
+  var fit=function(){var v=window.visualViewport;root.style.setProperty('--h',Math.floor(v?Math.min(innerHeight,v.height*v.scale):innerHeight)+'px')};
+  fit();addEventListener('resize',fit);
+  addEventListener('orientationchange',function(){setTimeout(fit,300)});
+  if(window.visualViewport)visualViewport.addEventListener('resize',fit);
+}
+function key(){var k;try{k=decodeURIComponent(location.hash.slice(1))}catch(e){k=''}
+  k=k.toUpperCase();return byId[k]||/^[南康翰]([1-6][AB])?$/.test(k)?k:''}
+function parent(k){return k.length>3?k.slice(0,3):k.length>1?k[0]:''}
+function book(k){return V[k[0]]+' '+G[k[1]-1]+'年級'+(k[2]==='A'?'上':'下')+'學期'}
+function go(k){location.hash=k}
+function up(){var p=parent(key());if(last===p)history.back();else location.replace('#'+p)}
+function btn(html,k){var b=document.createElement('button');if(typeof html==='string')b.textContent=html;else html.forEach(function(n){b.appendChild(n)});
+  b.onclick=function(){go(k)};return b}
+// 還原成與舊站相同的內嵌程式碼，只把自動開始打開
+function source(x){return D.tpl[0]+x[2]+D.tpl[1]+x[3]+D.tpl[2]}
+function stop(){clearTimeout(timer);var f=$('box').querySelector('iframe');if(f)f.remove();$('fail').hidden=true}
+function play(x){
+  stop();
+  var f=document.createElement('iframe');f.title='注音高手遊戲';f.allow='autoplay';
+  f.srcdoc=source(x).replace('autostart="false"','autostart="true"');
+  f.onload=function(){var w=f.contentWindow;
+    fix(w,x[4]);
+    w.closeApp=function(e){if(e&&e.preventDefault)e.preventDefault();setTimeout(up,350)};f.focus()};
+  $('box').insertBefore(f,$('fail'));
+  timer=setTimeout(function(){var d=f.contentDocument;if(!d||!d.querySelector('.lime-director'))$('fail').hidden=false},15000);
+}
+// 補正讀音：a＝補進遊戲字音表的 [注音,字]；m＝有多個讀音的語詞，任一讀音都算對
+function fix(w,p){
+  if(!p)return;
+  if(p.m&&window.Proxy){var cur;Object.defineProperty(w,'phoneticsInDict',{configurable:true,get:function(){return cur},
+    set:function(v){cur=new Proxy(v,{set:function(o,k,r){if(p.m.indexOf(k)<0)o[k]=r;return true}})}})}
+  if(p.a){var n=0,t=setInterval(function(){
+    if(w.labelstartDialog&&w.phoneTab){clearInterval(t);p.a.forEach(function(e){
+      var s=(w.phoneTab[e[0]]||'').replace(e[1],'');
+      w.phoneTab[e[0]]=s.length>42?s.slice(0,5)+e[1]+s.slice(5):s+e[1]})}
+    else if(++n>600||!w.parent)clearInterval(t)},100)}
+}
+function show(){
+  var k=key(),x=byId[k],L=$('list');
+  stop();$('menu').hidden=!!x;$('game').hidden=!x;root.classList.toggle('playing',!!x);
+  if(x){$('name').textContent=book(k)+' 第 '+Number(k.slice(3))+' 課 '+x[1];document.title=x[1]+'｜注音高手';play(x);return}
+  L.textContent='';$('up').hidden=!k;L.className=k.length>1?'l':k?'g':'v';
+  $('title').textContent=k.length>1?book(k):k?V[k]:'注音高手';document.title=(k?$('title').textContent+'｜':'')+'注音高手';
+  if(!k)Object.keys(V).forEach(function(v){L.appendChild(btn(V[v],v))});
+  else if(k.length===1)for(var g=1;g<=6;g++){var r=document.createElement('div');r.className='row';r.textContent=G[g-1]+'年級';
+    ['A','B'].forEach(function(s){var b=btn(s==='A'?'上學期':'下學期',k+g+s);b.setAttribute('aria-label',book(k+g+s));r.appendChild(b)});L.appendChild(r)}
+  else D.lessons.forEach(function(y){if(y[0].slice(0,3)!==k)return;
+    var n=document.createElement('b'),t=document.createElement('span');n.textContent=Number(y[0].slice(3));t.textContent=y[1];L.appendChild(btn([n,t],y[0]))});
+  scrollTo(0,0);
+}
+var now=key();
+addEventListener('hashchange',function(){last=now;now=key();show()});
+$('up').onclick=$('quit').onclick=up;$('retry').onclick=function(){play(byId[key()])};
+show();
+})();
+</script>
+</body>
+</html>
